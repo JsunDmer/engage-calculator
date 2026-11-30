@@ -28,7 +28,7 @@ import androidx.compose.ui.unit.sp
 import com.engage.app.ui.common.GrowthTier
 import com.engage.app.ui.common.growthColor
 
-enum class CellRole { Normal, Muted, Emphasis, Up, Hit, GrowthHigh, GrowthMid, GrowthLow }
+enum class CellRole { Normal, Muted, Emphasis, Up, GrowthHigh, GrowthMid, GrowthLow }
 
 private fun CellRole.toGrowthTierOrNull(): GrowthTier? = when (this) {
     CellRole.GrowthHigh -> GrowthTier.High
@@ -175,11 +175,10 @@ private fun ValueCell(cell: TableCell, bold: Boolean = false) {
             CellRole.Muted -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.65f)
             CellRole.Emphasis -> MaterialTheme.colorScheme.primary
             CellRole.Up -> MaterialTheme.colorScheme.tertiary
-            CellRole.Hit -> MaterialTheme.colorScheme.error
             else -> MaterialTheme.colorScheme.onSurface
         }
     }
-    val emphasized = bold || cell.role == CellRole.Emphasis || cell.role == CellRole.Hit ||
+    val emphasized = bold || cell.role == CellRole.Emphasis || cell.role == CellRole.Up ||
         growthTier == GrowthTier.High
     Box(
         Modifier

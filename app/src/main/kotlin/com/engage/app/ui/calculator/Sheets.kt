@@ -70,10 +70,23 @@ internal fun CharacterSheet(
                             fontWeight = FontWeight.SemiBold,
                         )
                         Text(
-                            "${character.initialClass} Lv.${character.joinLevel}",
+                            buildString {
+                                append("${character.initialClass} Lv.${character.joinLevel}")
+                                // 高级职业入队者 EXP 按内置等级算，与显示等级不同才有提示价值
+                                if (character.internalLevel > character.joinLevel) {
+                                    append("（内置 Lv.${character.internalLevel}）")
+                                }
+                            },
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
+                        if (character.joinChapter.isNotEmpty()) {
+                            Text(
+                                "入队：${character.joinChapter}",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
+                            )
+                        }
                     }
                     Text(
                         character.growth.sum().toString(),

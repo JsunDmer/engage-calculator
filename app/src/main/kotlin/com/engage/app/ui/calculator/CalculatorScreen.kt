@@ -43,9 +43,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.engage.app.ui.common.CharacterAvatar
@@ -56,6 +59,7 @@ import com.engage.app.ui.common.TierBadge
 import com.engage.app.ui.common.growthColor
 import com.engage.app.ui.common.growthSlashText
 import com.engage.app.ui.theme.Gold
+import com.engage.app.ui.theme.UpColor
 import com.engage.core.Character
 import com.engage.core.ClassInfo
 import com.engage.core.EngageRules
@@ -573,14 +577,20 @@ private fun ResultCard(state: CalcUiState) {
                             TableCell(
                                 value = v.toString(),
                                 role = when {
-                                    v >= stage.caps[index] -> CellRole.Hit
-                                    v > state.character.base[index] -> CellRole.Up
-                                    else -> CellRole.Normal
+                                    v >= stage.caps[index] -> CellRole.Up
+                                    v > state.character.base[index] -> CellRole.Normal
+                                    else -> CellRole.Muted
                                 },
                             )
                         )
                     }
-                    add(TableCell(result.values[index].toString(), CellRole.Emphasis))
+                    val finalValue = result.values[index]
+                    add(
+                        TableCell(
+                            finalValue.toString(),
+                            if (finalValue >= result.caps[index]) CellRole.Up else CellRole.Emphasis,
+                        )
+                    )
                     add(TableCell(result.caps[index].toString(), CellRole.Muted))
                 }
             },
@@ -597,6 +607,10 @@ private fun ResultCard(state: CalcUiState) {
                 },
             ),
         )
+
+        Spacer(Modifier.height(10.dp))
+
+        CapModifierLine(state.character)
 
         Spacer(Modifier.height(10.dp))
 
@@ -626,10 +640,42 @@ private fun ResultCard(state: CalcUiState) {
         Text(
             "结算规则：每升 1 级按「个人成长率 + 当前职业成长补正 + 星玉」累加，满 100 结算 +1 并结转余数；" +
                 "转职时低于新职业基础值则抬升到基础值，任何时刻不超过职业上限 + 角色上限修正。" +
-                "红色 = 已达该职业上限，绿色 = 本段有提升。",
+                "绿色 = 已达该职业上限，蓝色 = 本段有提升。",
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             lineHeight = 17.sp,
+        )
+    }
+}
+
+/** 上限修正对应力/魔/技/速/幸/防/魔防七项，逐值着色：正修正绿、负修正红。 */
+@Composable
+private fun CapModifierLine(character: Character) {
+    val labels = listOf("力", "魔", "技", "速", "幸", "防", "魔防")
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            "上限修正",
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(Modifier.width(8.dp))
+        Text(
+            buildAnnotatedString {
+                character.capModifier.forEachIndexed { i, mod ->
+                    if (i > 0) append(" ")
+                    val color = when {
+                        mod > 0 -> UpColor
+                        mod < 0 -> MaterialTheme.colorScheme.error
+                        else -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
+                    }
+                    withStyle(SpanStyle(color = color)) {
+                        append("${labels[i]}${if (mod > 0) "+$mod" else mod}")
+                    }
+                }
+            },
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = FontWeight.SemiBold,
         )
     }
 }

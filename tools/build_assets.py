@@ -16,6 +16,7 @@ EMBLEM_DIR = os.path.join(OUT_DIR, "emblems")
 SKILL_ICON_DIR = os.path.join(OUT_DIR, "skills")
 BOND_RINGS = os.path.join(ROOT, "tools", "bond_rings.json")
 EMBLEM_WEAPONS = os.path.join(ROOT, "tools", "emblem_weapons.json")
+CHAR_INTERNAL_LEVELS = os.path.join(ROOT, "tools", "char_internal_levels.json")
 
 STATS = ["HP", "力", "魔", "技", "速", "幸", "防", "魔防", "体"]
 
@@ -196,7 +197,13 @@ def merge_classes(html_classes, sheet_classes):
 
 
 def merge_char_skills(chars, rows):
-    """从人物成长率表 G/H 列读取个人特技和特技说明，按角色名合并进 chars。"""
+    """从人物成长率表读取个人特技（G/H）、入队章节（E）和内置等级，按角色名合并进 chars。
+
+    内置等级：Engage 的 EXP 按「显示等级 + 累计等级」计算，高级职业入队的角色
+    自带入队前已练等级；数值来自 fireemblemwiki 各角色页注记，离线存 char_internal_levels.json。
+    """
+    with open(CHAR_INTERNAL_LEVELS, encoding="utf-8") as f:
+        internal = json.load(f)["levels"]
     # 表头占 4 行（标题、说明、分组、列名），数据从第 5 行开始
     extra = {}
     for row in rows[4:]:
@@ -205,12 +212,17 @@ def merge_char_skills(chars, rows):
             continue
         skill = row.get("G", "").strip()
         detail = row.get("H", "").strip()
+        info = {"ch": row.get("E", "").replace("\n", " ").strip()}
         if skill and skill not in ("--", "-", "—"):
-            extra[name] = {"ps": skill, "psd": detail}
+            info["ps"] = skill
+            info["psd"] = detail
+        extra[name] = info
     for ch in chars:
         info = extra.get(ch.get("n", ""), {})
         ch["ps"] = info.get("ps", "")
         ch["psd"] = info.get("psd", "")
+        ch["ch"] = info.get("ch", "")
+        ch["il"] = ch.get("lv", 1) + internal.get(ch.get("n", ""), 0)
     return chars
 
 

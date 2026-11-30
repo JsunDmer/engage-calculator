@@ -28,6 +28,10 @@ data class Character(
     @SerialName("ps") val personalSkill: String = "",
     /** 个人特技说明。 */
     @SerialName("psd") val personalSkillDetail: String = "",
+    /** 入队章节，空串表示未知。 */
+    @SerialName("ch") val joinChapter: String = "",
+    /** 内置等级 = 显示等级 + 入队前累计等级，EXP 计算用；高级职业入队者高于显示等级。 */
+    @SerialName("il") val internalLevel: Int = 0,
 )
 
 @Serializable
