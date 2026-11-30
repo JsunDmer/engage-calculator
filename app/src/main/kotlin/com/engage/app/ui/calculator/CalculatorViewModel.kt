@@ -1,12 +1,15 @@
 package com.engage.app.ui.calculator
 
 import androidx.lifecycle.ViewModel
+import com.engage.app.data.RouteStore
 import com.engage.core.Character
 import com.engage.core.ClassInfo
 import com.engage.core.Dataset
 import com.engage.core.EngageRules
 import com.engage.core.GrowthRow
 import com.engage.core.RouteResult
+import com.engage.core.SavedRoute
+import com.engage.core.SavedStage
 import com.engage.core.Stage
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -21,6 +24,8 @@ data class CalcUiState(
     val growthRows: List<GrowthRow>,
     /** 该角色可选职业，按「专属 / 通用」分组，保留原始顺序。 */
     val classGroups: List<Pair<String, List<ClassInfo>>>,
+    /** 已保存的转职方案，最多三套。 */
+    val savedRoutes: List<SavedRoute> = emptyList(),
 ) {
     val stats: List<String> get() = dataset.stats
     val totalGrowth: Int get() = character.growth.sum()
@@ -30,11 +35,15 @@ data class CalcUiState(
             .takeIf { it.isNotEmpty() && it != stages.lastOrNull()?.className }
 }
 
-class CalculatorViewModel(private val dataset: Dataset) : ViewModel() {
+class CalculatorViewModel(
+    private val dataset: Dataset,
+    private val routeStore: RouteStore,
+) : ViewModel() {
 
     private var selectedIndex = 0
     private var stages: List<Stage> = EngageRules.defaultRoute(dataset.characters[selectedIndex], dataset)
     private var starGem = false
+    private var savedRoutes: List<SavedRoute> = routeStore.load()
 
     private val _state = MutableStateFlow(build())
     val state: StateFlow<CalcUiState> = _state.asStateFlow()
@@ -95,6 +104,34 @@ class CalculatorViewModel(private val dataset: Dataset) : ViewModel() {
         refresh()
     }
 
+    fun saveRoute(slot: Int) {
+        val route = SavedRoute(
+            characterName = character().name,
+            stages = stages.map { SavedStage(it.className, it.from, it.to) },
+            starGem = starGem,
+        )
+        savedRoutes = routeStore.save(slot, route)
+        refresh()
+    }
+
+    fun loadRoute(slot: Int) {
+        val route = savedRoutes.getOrNull(slot) ?: return
+        val index = dataset.characters.indexOfFirst { it.name == route.characterName }
+        if (index < 0) return
+        selectedIndex = index
+        starGem = route.starGem
+        stages = route.stages.mapNotNull { s ->
+            // 数据更新后职业可能改名/移除，跳过无效段而不是整套作废
+            dataset.classOf(s.className)?.let { Stage(s.className, s.from, s.to) }
+        }.ifEmpty { EngageRules.defaultRoute(character(), dataset) }
+        refresh()
+    }
+
+    fun deleteRoute(slot: Int) {
+        savedRoutes = routeStore.delete(slot)
+        refresh()
+    }
+
     private fun character(): Character = dataset.characters[selectedIndex]
 
     private fun allowedClasses(): List<ClassInfo> = EngageRules.classesFor(character(), dataset)
@@ -113,6 +150,7 @@ class CalculatorViewModel(private val dataset: Dataset) : ViewModel() {
             result = EngageRules.compute(character, stages, starGem, dataset),
             growthRows = EngageRules.growthRows(character, stages, starGem, dataset),
             classGroups = allowedClasses().groupBy { it.section }.map { it.key to it.value },
+            savedRoutes = savedRoutes,
         )
     }
 

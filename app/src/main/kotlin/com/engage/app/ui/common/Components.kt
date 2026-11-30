@@ -38,8 +38,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.engage.app.ui.theme.Gold
-import com.engage.app.ui.theme.HitColor
-import com.engage.app.ui.theme.UpColor
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -140,7 +138,7 @@ fun KeyValue(label: String, value: String, modifier: Modifier = Modifier) {
     }
 }
 
-/** 数值单元格着色：达到上限标红，高于初始标绿。 */
+/** 数值单元格着色：达到上限标绿（与结果表一致），高于初始用主色。 */
 @Composable
 fun StatValue(
     value: Int,
@@ -150,8 +148,8 @@ fun StatValue(
     emphasized: Boolean = false,
 ) {
     val color = when {
-        reachedCap -> if (MaterialTheme.colorScheme.error != HitColor) MaterialTheme.colorScheme.error else HitColor
-        improved -> UpColor
+        reachedCap -> MaterialTheme.colorScheme.tertiary
+        improved -> MaterialTheme.colorScheme.primary
         else -> MaterialTheme.colorScheme.onSurface
     }
     Text(

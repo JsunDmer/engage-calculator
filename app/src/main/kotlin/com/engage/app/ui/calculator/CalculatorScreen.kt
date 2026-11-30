@@ -59,10 +59,11 @@ import com.engage.app.ui.common.TierBadge
 import com.engage.app.ui.common.growthColor
 import com.engage.app.ui.common.growthSlashText
 import com.engage.app.ui.theme.Gold
-import com.engage.app.ui.theme.UpColor
 import com.engage.core.Character
 import com.engage.core.ClassInfo
 import com.engage.core.EngageRules
+import com.engage.core.SavedRoute
+import com.engage.core.SavedStage
 import com.engage.core.Stage
 
 @Composable
@@ -75,6 +76,9 @@ fun CalculatorScreen(
     onAddStage: () -> Unit,
     onRemoveStage: (Int) -> Unit,
     onReset: () -> Unit,
+    onSaveRoute: (Int) -> Unit,
+    onLoadRoute: (Int) -> Unit,
+    onDeleteRoute: (Int) -> Unit,
 ) {
     var showCharacterSheet by remember { mutableStateOf(false) }
     var classSheetStage by remember { mutableStateOf<Int?>(null) }
@@ -95,6 +99,21 @@ fun CalculatorScreen(
                 onAddStage = onAddStage,
                 onRemoveStage = onRemoveStage,
                 onReset = onReset,
+            )
+        }
+        item {
+            SavedRoutesCard(
+                savedRoutes = state.savedRoutes,
+                currentSummary = routeSummary(
+                    SavedRoute(
+                        characterName = state.character.name,
+                        stages = state.stages.map { SavedStage(it.className, it.from, it.to) },
+                        starGem = state.starGem,
+                    )
+                ),
+                onSave = onSaveRoute,
+                onLoad = onLoadRoute,
+                onDelete = onDeleteRoute,
             )
         }
         item { GrowthCard(state) }
@@ -652,6 +671,7 @@ private fun ResultCard(state: CalcUiState) {
 @Composable
 private fun CapModifierLine(character: Character) {
     val labels = listOf("力", "魔", "技", "速", "幸", "防", "魔防")
+    val positiveColor = MaterialTheme.colorScheme.tertiary
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(
             "上限修正",
@@ -665,7 +685,7 @@ private fun CapModifierLine(character: Character) {
                 character.capModifier.forEachIndexed { i, mod ->
                     if (i > 0) append(" ")
                     val color = when {
-                        mod > 0 -> UpColor
+                        mod > 0 -> positiveColor
                         mod < 0 -> MaterialTheme.colorScheme.error
                         else -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
                     }

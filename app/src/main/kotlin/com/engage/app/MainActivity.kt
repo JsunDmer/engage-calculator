@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.engage.app.data.DatasetRepository
+import com.engage.app.data.RouteStore
 import com.engage.app.ui.calculator.CalculatorScreen
 import com.engage.app.ui.calculator.CalculatorViewModel
 import com.engage.app.ui.classes.ClassesScreen
@@ -158,8 +159,9 @@ private fun AppRoot() {
 
 @Composable
 private fun CalculatorTab(dataset: Dataset) {
+    val context = LocalContext.current
     val vm: CalculatorViewModel = viewModel(key = "calculator") {
-        CalculatorViewModel(dataset)
+        CalculatorViewModel(dataset, RouteStore(context.applicationContext))
     }
     val state by vm.state.collectAsStateWithLifecycle()
     CalculatorScreen(
@@ -171,5 +173,8 @@ private fun CalculatorTab(dataset: Dataset) {
         onAddStage = vm::addStage,
         onRemoveStage = vm::removeStage,
         onReset = vm::reset,
+        onSaveRoute = vm::saveRoute,
+        onLoadRoute = vm::loadRoute,
+        onDeleteRoute = vm::deleteRoute,
     )
 }

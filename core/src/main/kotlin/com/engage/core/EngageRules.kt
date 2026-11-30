@@ -1,5 +1,8 @@
 package com.engage.core
 
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+
 /** 转职路线中的一段：在某个职业里从 from 级练到 to 级。 */
 data class Stage(
     val className: String,
@@ -48,6 +51,21 @@ data class GrowthRow(
 ) {
     fun totalOf(stage: Int): Int = personal + perStage[stage] + star
 }
+
+/** 保存的一套转职方案：角色 + 各段职业与练级区间 + 星玉开关。 */
+@Serializable
+data class SavedRoute(
+    @SerialName("c") val characterName: String,
+    @SerialName("s") val stages: List<SavedStage>,
+    @SerialName("g") val starGem: Boolean = false,
+)
+
+@Serializable
+data class SavedStage(
+    @SerialName("n") val className: String,
+    @SerialName("f") val from: Int,
+    @SerialName("t") val to: Int,
+)
 
 object EngageRules {
 

@@ -20,7 +20,9 @@ val SubText = Color(0xFF5D6B7A)
 val HairLine = Color(0xFFD8E0E9)
 val PageBg = Color(0xFFF4F6F9)
 val HitColor = Color(0xFFA8382C)
-val UpColor = Color(0xFF2F6B4F)
+// 达上限/正修正的高亮绿：原 0xFF2F6B4F 在深色主题下和背景对比不足，统一调亮
+val UpColor = Color(0xFF3E9B6E)
+val UpColorDark = Color(0xFF7FE0AE)
 
 private val LightColors = lightColorScheme(
     primary = Navy,
@@ -53,7 +55,7 @@ private val DarkColors = darkColorScheme(
     onSecondary = Color(0xFF1C1607),
     secondaryContainer = Color(0xFF3A2F18),
     onSecondaryContainer = Color(0xFFF0E3C6),
-    tertiary = Color(0xFF8FC9AC),
+    tertiary = UpColorDark,
     background = Color(0xFF10171F),
     onBackground = Color(0xFFE6ECF2),
     surface = Color(0xFF17212B),
