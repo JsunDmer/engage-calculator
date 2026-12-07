@@ -49,7 +49,7 @@ internal fun SavedRoutesCard(
     var overwriteSlot by remember { mutableStateOf<Int?>(null) }
     var deleteSlot by remember { mutableStateOf<Int?>(null) }
 
-    SectionCard(title = "方案存档", subtitle = "最多保存 ${RouteStore.MAX_SLOTS} 套，点击已存方案即可载入") {
+    SectionCard(title = "方案存档", subtitle = "每个角色独立保存，最多 ${RouteStore.MAX_SLOTS} 套；点击已存方案载入") {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             for (slot in 0 until RouteStore.MAX_SLOTS) {
                 val route = savedRoutes.getOrNull(slot)

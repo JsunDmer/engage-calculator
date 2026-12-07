@@ -43,7 +43,7 @@ class CalculatorViewModel(
     private var selectedIndex = 0
     private var stages: List<Stage> = EngageRules.defaultRoute(dataset.characters[selectedIndex], dataset)
     private var starGem = false
-    private var savedRoutes: List<SavedRoute> = routeStore.load()
+    private var savedRoutes: List<SavedRoute> = routeStore.load(dataset.characters[selectedIndex].name)
 
     private val _state = MutableStateFlow(build())
     val state: StateFlow<CalcUiState> = _state.asStateFlow()
@@ -52,6 +52,7 @@ class CalculatorViewModel(
         if (index !in dataset.characters.indices) return
         selectedIndex = index
         stages = EngageRules.defaultRoute(dataset.characters[index], dataset)
+        savedRoutes = routeStore.load(character().name)
         refresh()
     }
 
@@ -110,7 +111,7 @@ class CalculatorViewModel(
             stages = stages.map { SavedStage(it.className, it.from, it.to) },
             starGem = starGem,
         )
-        savedRoutes = routeStore.save(slot, route)
+        savedRoutes = routeStore.save(character().name, slot, route)
         refresh()
     }
 
@@ -124,11 +125,12 @@ class CalculatorViewModel(
             // 数据更新后职业可能改名/移除，跳过无效段而不是整套作废
             dataset.classOf(s.className)?.let { Stage(s.className, s.from, s.to) }
         }.ifEmpty { EngageRules.defaultRoute(character(), dataset) }
+        savedRoutes = routeStore.load(character().name)
         refresh()
     }
 
     fun deleteRoute(slot: Int) {
-        savedRoutes = routeStore.delete(slot)
+        savedRoutes = routeStore.delete(character().name, slot)
         refresh()
     }
 
